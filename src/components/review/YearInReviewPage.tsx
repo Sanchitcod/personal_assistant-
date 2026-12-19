@@ -64,6 +64,15 @@ export function YearInReviewPage({ dataset }: YearInReviewPageProps) {
   const [excludedRecordIds, setExcludedRecordIds] = React.useState<string[]>([]);
   const [privacyOpen, setPrivacyOpen] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
+  const copyTimerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   // Filtered dataset honoring year + privacy controls
   const scopedDataset = React.useMemo<AppDataset>(() => {
@@ -181,7 +190,8 @@ export function YearInReviewPage({ dataset }: YearInReviewPageProps) {
     try {
       await navigator.clipboard.writeText(lines.join('\n'));
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopied(false), 2000);
     } catch {
       // Ignore clipboard failure in restricted browsers
     }

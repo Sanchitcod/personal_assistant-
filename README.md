@@ -1,4 +1,4 @@
-# Verve — Personal Finance & Health Intelligence Dashboard
+# MORROW — Your life, in perspective.
 
 AI-powered Personal Finance & Health Tracking Platform built for the **PromptWars Hackathon**.
 

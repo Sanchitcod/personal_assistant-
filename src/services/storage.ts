@@ -1,7 +1,8 @@
 import { createDemoDataset, createEmptyDataset } from '@/data/demoData';
 import type { AppDataset } from '@/types/domain';
 
-export const STORAGE_KEY = 'verve_intelligence_dataset_v1';
+export const STORAGE_KEY = 'morrow_intelligence_dataset_v1';
+const LEGACY_STORAGE_KEY = 'verve_intelligence_dataset_v1';
 
 /**
  * Abstract storage interface so LocalStorage can be swapped for a database backend
@@ -39,7 +40,15 @@ export class LocalStorageAdapter implements StorageAdapter {
       return createDemoDataset();
     }
     try {
-      const raw = window.localStorage.getItem(this.key);
+      let raw = window.localStorage.getItem(this.key);
+      // One-time seamless migration from legacy storage key
+      if (!raw && this.key === STORAGE_KEY) {
+        const legacy = window.localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (legacy) {
+          raw = legacy;
+          window.localStorage.setItem(this.key, legacy);
+        }
+      }
       if (!raw) {
         const initial = createDemoDataset();
         this.save(initial);

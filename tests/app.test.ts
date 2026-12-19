@@ -445,7 +445,7 @@ describe('Interactive Body Intelligence Centralized State', () => {
       titles.add(vm.meta.title);
       images.add(vm.meta.image);
       expect(vm.metrics.length).toBe(3);
-      expect(vm.meta.image.endsWith('.png')).toBe(true);
+      expect(vm.meta.image.endsWith('.webp')).toBe(true);
       expect(vm.insight.toLowerCase()).toContain('not logged');
     }
 

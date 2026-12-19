@@ -270,6 +270,8 @@ export function FinancePage({
   const [search, setSearch] = React.useState('');
   const [categoryFilter, setCategoryFilter] = React.useState<string>('all');
   const [showAllTransactions, setShowAllTransactions] = React.useState(false);
+  const [txPage, setTxPage] = React.useState(1);
+  const TX_PAGE_SIZE = 50;
 
   // Modals
   const [txModalOpen, setTxModalOpen] = React.useState(false);
@@ -310,8 +312,14 @@ export function FinancePage({
       .sort((a, b) => b.date.localeCompare(a.date));
   }, [periodTransactions, search, categoryFilter]);
 
+  React.useEffect(() => {
+    setTxPage(1);
+  }, [search, categoryFilter, period, showAllTransactions]);
+
+  const txTotalPages = Math.max(1, Math.ceil(filteredTransactions.length / TX_PAGE_SIZE));
+  const safeTxPage = Math.min(txPage, txTotalPages);
   const visibleTransactions = showAllTransactions
-    ? filteredTransactions
+    ? filteredTransactions.slice((safeTxPage - 1) * TX_PAGE_SIZE, safeTxPage * TX_PAGE_SIZE)
     : filteredTransactions.slice(0, 5);
 
   // Deterministic Summaries
@@ -836,17 +844,41 @@ export function FinancePage({
               </div>
 
               {filteredTransactions.length > 5 && (
-                <div className="mt-3 flex items-center justify-between border-t border-[#303830] pt-3 text-[12px]">
-                  <span className="text-[#9EA79D]">
-                    Showing {visibleTransactions.length} of {filteredTransactions.length}
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#303830] pt-3 text-[12px]">
+                  <span className="text-[#9EA79D] tabular-nums">
+                    {showAllTransactions
+                      ? `Page ${safeTxPage} of ${txTotalPages} (${filteredTransactions.length} total)`
+                      : `Showing ${visibleTransactions.length} of ${filteredTransactions.length}`}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => setShowAllTransactions((prev) => !prev)}
-                    className="font-medium text-[#E5E8CE] hover:text-[#789575] transition-colors cursor-pointer"
-                  >
-                    {showAllTransactions ? 'Show compact (5)' : `View all ${filteredTransactions.length}`}
-                  </button>
+                  <div className="flex items-center gap-2">
+                    {showAllTransactions && txTotalPages > 1 && (
+                      <div className="inline-flex items-center gap-1">
+                        <button
+                          type="button"
+                          disabled={safeTxPage <= 1}
+                          onClick={() => setTxPage((p) => Math.max(1, p - 1))}
+                          className="rounded-[6px] border border-[#303830] bg-[#171B17] px-2.5 py-1 text-[11.5px] text-[#F1F3ED] disabled:opacity-40 cursor-pointer"
+                        >
+                          Prev
+                        </button>
+                        <button
+                          type="button"
+                          disabled={safeTxPage >= txTotalPages}
+                          onClick={() => setTxPage((p) => Math.min(txTotalPages, p + 1))}
+                          className="rounded-[6px] border border-[#303830] bg-[#171B17] px-2.5 py-1 text-[11.5px] text-[#F1F3ED] disabled:opacity-40 cursor-pointer"
+                        >
+                          Next
+                        </button>
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setShowAllTransactions((prev) => !prev)}
+                      className="font-medium text-[#E5E8CE] hover:text-[#789575] transition-colors cursor-pointer"
+                    >
+                      {showAllTransactions ? 'Show compact (5)' : `View all ${filteredTransactions.length}`}
+                    </button>
+                  </div>
                 </div>
               )}
             </>

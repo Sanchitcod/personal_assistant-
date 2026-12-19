@@ -1,11 +1,6 @@
-import React from 'react';
-import { FinancePage } from '@/components/finance/FinancePage';
-import { HealthPage } from '@/components/health/HealthPage';
-import { AIInsightsPage } from '@/components/insights/AIInsightsPage';
+import React, { Suspense, lazy } from 'react';
 import { AppShell } from '@/components/layout/AppShell';
 import { OverviewPage } from '@/components/overview/OverviewPage';
-import { YearInReviewPage } from '@/components/review/YearInReviewPage';
-import { SettingsPage } from '@/components/settings/SettingsPage';
 import { fetchBackendStatus } from '@/services/aiClient';
 import { defaultStorage } from '@/services/storage';
 import type {
@@ -19,6 +14,35 @@ import type {
   Transaction,
   UserSettings,
 } from '@/types/domain';
+
+const FinancePage = lazy(() =>
+  import('@/components/finance/FinancePage').then((m) => ({ default: m.FinancePage }))
+);
+const HealthPage = lazy(() =>
+  import('@/components/health/HealthPage').then((m) => ({ default: m.HealthPage }))
+);
+const AIInsightsPage = lazy(() =>
+  import('@/components/insights/AIInsightsPage').then((m) => ({ default: m.AIInsightsPage }))
+);
+const YearInReviewPage = lazy(() =>
+  import('@/components/review/YearInReviewPage').then((m) => ({ default: m.YearInReviewPage }))
+);
+const SettingsPage = lazy(() =>
+  import('@/components/settings/SettingsPage').then((m) => ({ default: m.SettingsPage }))
+);
+
+function RouteFallback() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex min-h-[320px] flex-col items-center justify-center gap-3 rounded-[16px] border border-[#303830] bg-[#1C221D] p-8 text-center"
+    >
+      <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#303830] border-t-[#789575]" />
+      <p className="text-[13px] font-medium text-[#9EA79D]">Loading view…</p>
+    </div>
+  );
+}
 
 export function App() {
   const [dataset, setDataset] = React.useState<AppDataset>(() => defaultStorage.load());
@@ -204,56 +228,58 @@ export function App() {
         />
       )}
 
-      {activeTab === 'finance' && (
-        <FinancePage
-          dataset={dataset}
-          onAddTransaction={handleAddTransaction}
-          onUpdateTransaction={handleUpdateTransaction}
-          onDeleteTransaction={handleDeleteTransaction}
-          onImportTransactions={handleImportTransactions}
-          onSaveBudget={handleSaveBudget}
-          onDeleteBudget={handleDeleteBudget}
-          onSaveGoal={handleSaveGoal}
-          onDeleteGoal={handleDeleteGoal}
-          onNavigate={setActiveTab}
-        />
-      )}
+      <Suspense fallback={<RouteFallback />}>
+        {activeTab === 'finance' && (
+          <FinancePage
+            dataset={dataset}
+            onAddTransaction={handleAddTransaction}
+            onUpdateTransaction={handleUpdateTransaction}
+            onDeleteTransaction={handleDeleteTransaction}
+            onImportTransactions={handleImportTransactions}
+            onSaveBudget={handleSaveBudget}
+            onDeleteBudget={handleDeleteBudget}
+            onSaveGoal={handleSaveGoal}
+            onDeleteGoal={handleDeleteGoal}
+            onNavigate={setActiveTab}
+          />
+        )}
 
-      {activeTab === 'health' && (
-        <HealthPage
-          dataset={dataset}
-          onAddRecord={handleAddHealth}
-          onUpdateRecord={handleUpdateHealth}
-          onDeleteRecord={handleDeleteHealth}
-          onImportRecords={handleImportHealth}
-          healthTheme={healthTheme}
-          onToggleTheme={handleToggleHealthTheme}
-          onNavigate={setActiveTab}
-        />
-      )}
+        {activeTab === 'health' && (
+          <HealthPage
+            dataset={dataset}
+            onAddRecord={handleAddHealth}
+            onUpdateRecord={handleUpdateHealth}
+            onDeleteRecord={handleDeleteHealth}
+            onImportRecords={handleImportHealth}
+            healthTheme={healthTheme}
+            onToggleTheme={handleToggleHealthTheme}
+            onNavigate={setActiveTab}
+          />
+        )}
 
-      {activeTab === 'insights' && (
-        <AIInsightsPage
-          dataset={dataset}
-          periodFilter={periodFilter}
-          onPeriodChange={setPeriodFilter}
-          aiMode={aiMode}
-          initialFocusedInsight={focusedInsight}
-          onClearFocusedInsight={() => setFocusedInsight(null)}
-        />
-      )}
+        {activeTab === 'insights' && (
+          <AIInsightsPage
+            dataset={dataset}
+            periodFilter={periodFilter}
+            onPeriodChange={setPeriodFilter}
+            aiMode={aiMode}
+            initialFocusedInsight={focusedInsight}
+            onClearFocusedInsight={() => setFocusedInsight(null)}
+          />
+        )}
 
-      {activeTab === 'year-in-review' && <YearInReviewPage dataset={dataset} />}
+        {activeTab === 'year-in-review' && <YearInReviewPage dataset={dataset} />}
 
-      {activeTab === 'settings' && (
-        <SettingsPage
-          dataset={dataset}
-          aiMode={aiMode}
-          onUpdateSettings={handleUpdateSettings}
-          onResetDemoData={handleResetDemoData}
-          onClearAllData={handleClearDemoData}
-        />
-      )}
+        {activeTab === 'settings' && (
+          <SettingsPage
+            dataset={dataset}
+            aiMode={aiMode}
+            onUpdateSettings={handleUpdateSettings}
+            onResetDemoData={handleResetDemoData}
+            onClearAllData={handleClearDemoData}
+          />
+        )}
+      </Suspense>
     </AppShell>
   );
 }

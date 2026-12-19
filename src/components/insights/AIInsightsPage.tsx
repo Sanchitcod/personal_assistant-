@@ -84,6 +84,15 @@ export function AIInsightsPage({
   const [input, setInput] = React.useState('');
   const [loading, setLoading] = React.useState(false);
   const [copiedId, setCopiedId] = React.useState<string | null>(null);
+  const copyTimerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
   const [expandedEvidenceIds, setExpandedEvidenceIds] = React.useState<Set<string>>(
     () => new Set()
   );
@@ -179,7 +188,8 @@ export function AIInsightsPage({
     try {
       await navigator.clipboard.writeText(msg.content);
       setCopiedId(msg.id);
-      setTimeout(() => setCopiedId(null), 1800);
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopiedId(null), 1800);
     } catch {
       // ignore clipboard errors
     }

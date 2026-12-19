@@ -23,6 +23,11 @@ import { Button, Input, Label, Modal, Select } from '@/components/ui/primitives'
 import { cn, formatDisplayDate, generateId, sanitizeText } from '@/lib/utils';
 import { aiAnalyzeLabReport, aiExtractLabParameters } from '@/services/aiClient';
 import {
+  deleteMedicalReportAsync,
+  loadMedicalReportsAsync,
+  saveMedicalReportAsync,
+} from '@/services/indexedDb';
+import {
   REPORT_CATEGORIES,
   type DraftExtractedReport,
   type LabParameter,
@@ -35,37 +40,22 @@ import {
   processMedicalDocument,
 } from '@/utils/labParser';
 
-const REPORTS_STORAGE_KEY = 'morrow_medical_reports_v1';
-
-function loadVerifiedReports(): VerifiedMedicalReport[] {
-  if (typeof window === 'undefined' || !window.localStorage) return [];
-  try {
-    const raw = window.localStorage.getItem(REPORTS_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveVerifiedReports(reports: VerifiedMedicalReport[]) {
-  if (typeof window === 'undefined' || !window.localStorage) return;
-  try {
-    window.localStorage.setItem(REPORTS_STORAGE_KEY, JSON.stringify(reports));
-  } catch (err) {
-    console.error('Failed to persist medical reports:', err);
-  }
-}
-
 interface HealthRecordsSectionProps {
   isLight: boolean;
 }
 
 export function HealthRecordsSection({ isLight }: HealthRecordsSectionProps) {
-  const [reports, setReports] = React.useState<VerifiedMedicalReport[]>(() =>
-    loadVerifiedReports()
-  );
+  const [reports, setReports] = React.useState<VerifiedMedicalReport[]>([]);
+
+  React.useEffect(() => {
+    let active = true;
+    loadMedicalReportsAsync().then((loaded) => {
+      if (active) setReports(loaded);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
   const [dragActive, setDragActive] = React.useState(false);
   const [processing, setProcessing] = React.useState<{
     pct: number;
@@ -205,7 +195,7 @@ export function HealthRecordsSection({ isLight }: HealthRecordsSectionProps) {
   const handleConfirmDraft = (verified: VerifiedMedicalReport) => {
     const next = [verified, ...reports];
     setReports(next);
-    saveVerifiedReports(next);
+    void saveMedicalReportAsync(verified);
     setDraft(null);
     setSelectedReportId(verified.id);
   };
@@ -213,7 +203,7 @@ export function HealthRecordsSection({ isLight }: HealthRecordsSectionProps) {
   const handleDeleteReport = (id: string) => {
     const next = reports.filter((r) => r.id !== id);
     setReports(next);
-    saveVerifiedReports(next);
+    void deleteMedicalReportAsync(id);
     if (selectedReportId === id) setSelectedReportId(null);
   };
 
@@ -233,11 +223,12 @@ export function HealthRecordsSection({ isLight }: HealthRecordsSectionProps) {
         report,
         compatibleHistory
       );
+      const updatedReport = { ...report, analysis };
       const next = reports.map((r) =>
-        r.id === report.id ? { ...r, analysis } : r
+        r.id === report.id ? updatedReport : r
       );
       setReports(next);
-      saveVerifiedReports(next);
+      void saveMedicalReportAsync(updatedReport);
     } finally {
       setAnalyzing(false);
     }

@@ -143,6 +143,8 @@ export function HealthPage({
   );
   const [bodyTab, setBodyTab] = React.useState<BodyTab>('weight');
   const [showLogTable, setShowLogTable] = React.useState(false);
+  const [logPage, setLogPage] = React.useState(1);
+  const LOG_PAGE_SIZE = 50;
 
   const [modalOpen, setModalOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<HealthRecord | null>(null);
@@ -988,6 +990,7 @@ export function HealthPage({
               <tbody className="divide-y divide-[var(--h-border)]">
                 {[...filteredRecords]
                   .sort((a, b) => b.date.localeCompare(a.date))
+                  .slice((logPage - 1) * LOG_PAGE_SIZE, logPage * LOG_PAGE_SIZE)
                   .map((rec) => (
                     <tr key={rec.id} className="hover:bg-[var(--h-surface-soft)]/70">
                       <td className="px-3.5 py-2.5 text-[var(--h-muted)] tabular-nums">
@@ -1039,6 +1042,31 @@ export function HealthPage({
                   ))}
               </tbody>
             </table>
+            {filteredRecords.length > LOG_PAGE_SIZE && (
+              <div className="flex items-center justify-between border-t border-[var(--h-border)] bg-[var(--h-surface-soft)] px-3.5 py-2 text-[12px] text-[var(--h-muted)]">
+                <span className="tabular-nums">
+                  Page {logPage} of {Math.ceil(filteredRecords.length / LOG_PAGE_SIZE)} ({filteredRecords.length} records)
+                </span>
+                <div className="inline-flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={logPage <= 1}
+                    onClick={() => setLogPage((p) => Math.max(1, p - 1))}
+                    className="rounded-[6px] border border-[var(--h-border)] bg-[var(--h-card)] px-2.5 py-1 text-[11.5px] text-[var(--h-text)] disabled:opacity-40 cursor-pointer"
+                  >
+                    Prev
+                  </button>
+                  <button
+                    type="button"
+                    disabled={logPage >= Math.ceil(filteredRecords.length / LOG_PAGE_SIZE)}
+                    onClick={() => setLogPage((p) => Math.min(Math.ceil(filteredRecords.length / LOG_PAGE_SIZE), p + 1))}
+                    className="rounded-[6px] border border-[var(--h-border)] bg-[var(--h-card)] px-2.5 py-1 text-[11.5px] text-[var(--h-text)] disabled:opacity-40 cursor-pointer"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </section>

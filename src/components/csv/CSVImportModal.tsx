@@ -42,7 +42,7 @@ interface CSVImportModalProps {
 export function downloadCSVTemplate(mode: 'finance' | 'health') {
   const content = mode === 'finance' ? FINANCE_CSV_TEMPLATE : HEALTH_CSV_TEMPLATE;
   const filename =
-    mode === 'finance' ? 'verve_finance_template.csv' : 'verve_health_template.csv';
+    mode === 'finance' ? 'morrow_finance_template.csv' : 'morrow_health_template.csv';
   const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

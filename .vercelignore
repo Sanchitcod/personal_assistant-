@@ -1,0 +1,7 @@
+*.pdf
+gpay_transactions_jun_nov_2026.csv
+.agents
+node_modules
+.git
+.env
+.env.local

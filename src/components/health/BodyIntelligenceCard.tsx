@@ -117,7 +117,7 @@ export const BODY_CATEGORIES: CategoryMeta[] = [
     title: 'Cardiac Health',
     description: 'Resting heart rate, recorded trends, and cardiovascular exercise.',
     actionLabel: 'View Cardiac Health',
-    image: '/images/heart.png',
+    image: '/images/heart.webp',
     alt: 'Realistic anatomical human heart',
     icon: Heart,
   },
@@ -127,7 +127,7 @@ export const BODY_CATEGORIES: CategoryMeta[] = [
     title: 'Mental Wellness',
     description: 'Self-reported mood, perceived stress, cognitive load, and meditation.',
     actionLabel: 'View Mental Wellness',
-    image: '/images/brain.png',
+    image: '/images/brain.webp',
     alt: 'Realistic anatomical human brain',
     icon: Brain,
   },
@@ -137,7 +137,7 @@ export const BODY_CATEGORIES: CategoryMeta[] = [
     title: 'Hydration Intelligence',
     description: 'Daily water intake, hydration targets, and weekly consistency.',
     actionLabel: 'View Hydration History',
-    image: '/images/kidneys.png',
+    image: '/images/kidneys.webp',
     alt: 'Realistic anatomical human kidneys',
     icon: Droplets,
   },
@@ -147,7 +147,7 @@ export const BODY_CATEGORIES: CategoryMeta[] = [
     title: 'Respiratory Fitness',
     description: 'Breathing routines, cardio endurance, and recorded activity history.',
     actionLabel: 'View Respiratory Logs',
-    image: '/images/lungs.png',
+    image: '/images/lungs.webp',
     alt: 'Realistic anatomical human lungs',
     icon: Wind,
   },
@@ -157,7 +157,7 @@ export const BODY_CATEGORIES: CategoryMeta[] = [
     title: 'Skin Intelligence',
     description: 'Morning & evening skincare routines, product tracking, and journal.',
     actionLabel: 'View Skin Journal',
-    image: '/images/face.png',
+    image: '/images/face.webp',
     alt: 'Realistic minimalist human face',
     icon: Smile,
   },
@@ -167,7 +167,7 @@ export const BODY_CATEGORIES: CategoryMeta[] = [
     title: 'Fitness Intelligence',
     description: 'Workout frequency, session duration, strength logs, and weekly goals.',
     actionLabel: 'View Fitness History',
-    image: '/images/dumbbell.png',
+    image: '/images/dumbbell.webp',
     alt: 'Minimalist 3D fitness dumbbell',
     icon: Dumbbell,
   },
@@ -177,7 +177,7 @@ export const BODY_CATEGORIES: CategoryMeta[] = [
     title: 'Nutrition Intelligence',
     description: 'Daily calories, protein, carbohydrates, fat, and meal consistency.',
     actionLabel: 'View Nutrition Logs',
-    image: '/images/stomach.png',
+    image: '/images/stomach.webp',
     alt: 'Realistic anatomical human stomach',
     icon: Utensils,
   },
@@ -517,39 +517,22 @@ export function BodyIntelligenceCard({
   const { meta } = viewModel;
 
   return (
-    <div className="health-card relative flex min-h-[460px] flex-col justify-between overflow-hidden p-4 sm:p-5">
-      <div
-        className={cn(
-          'relative flex flex-1 flex-col items-center justify-center rounded-[14px] overflow-hidden pt-4 pb-32 sm:pb-28',
-          isLight ? 'bg-white' : 'bg-[#171B17] border border-[#303830]'
-        )}
-      >
-        {/* Central Transparent-Edge PNG (Natural biological colours in both modes) */}
-        <div
-          key={meta.id}
-          className="morrow-modal-enter flex items-center justify-center px-12 sm:px-14"
-        >
-          <img
-            src={meta.image}
-            alt={meta.alt}
-            className={cn(
-              'h-[250px] w-[250px] sm:h-[280px] sm:w-[280px] object-contain select-none transition-transform duration-300',
-              isLight
-                ? 'drop-shadow-[0_14px_24px_rgba(37,42,37,0.10)]'
-                : 'drop-shadow-[0_18px_28px_rgba(0,0,0,0.55)]'
-            )}
-          />
-        </div>
-
-        {/* Floating Vertical Organ Rail (7 icons) */}
+    <div
+      className={cn(
+        'health-card relative flex min-h-[560px] lg:min-h-[680px] flex-col justify-between overflow-hidden p-5 sm:p-6'
+      )}
+    >
+      {/* Top Stage: Navigation + Open Anatomical Visualisation */}
+      <div className="relative flex flex-1 flex-col sm:flex-row items-center gap-4 sm:gap-5 min-h-[360px] sm:min-h-[420px]">
+        {/* A. Category Navigation (horizontal scrollable on mobile, vertical rail on tablet/desktop) */}
         <div
           role="tablist"
           aria-label="Interactive body intelligence categories"
           className={cn(
-            'absolute left-3 top-1/2 -translate-y-1/2 flex flex-col gap-1 rounded-full border p-1 shadow-sm backdrop-blur-sm',
+            'flex w-full sm:w-auto flex-row sm:flex-col items-center gap-1.5 overflow-x-auto sm:overflow-visible rounded-full border p-1.5 shrink-0 backdrop-blur-sm',
             isLight
-              ? 'border-[#E5E9E1] bg-white/92'
-              : 'border-[#303830] bg-[#1C221D]/92'
+              ? 'border-[#E5E9E1] bg-[#F8F9F6]/90'
+              : 'border-[#303830] bg-[#171B17]/90'
           )}
         >
           {BODY_CATEGORIES.map((cat) => {
@@ -565,67 +548,107 @@ export function BodyIntelligenceCard({
                 title={`${cat.shortLabel} — ${cat.title}`}
                 onClick={() => onSelectCategory(cat.id)}
                 className={cn(
-                  'morrow-press flex h-8 w-8 items-center justify-center rounded-full transition-colors cursor-pointer',
+                  'morrow-press flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors cursor-pointer',
                   isSelected
-                    ? 'bg-[#789575] text-white'
+                    ? 'bg-[#789575] text-white shadow-sm'
                     : isLight
-                      ? 'text-[#747A73] hover:bg-[#E5E8CE]/70 hover:text-[#252A25]'
+                      ? 'text-[#747A73] hover:bg-[#E5E8CE]/75 hover:text-[#252A25]'
                       : 'text-[#929B91] hover:bg-[#242C24] hover:text-[#F1F3ED]'
                 )}
               >
-                <Icon className="h-4 w-4" />
+                <Icon className="h-[18px] w-[18px]" />
               </button>
             );
           })}
         </div>
 
-        {/* Contextual Bottom Information Card */}
-        <div
-          key={`ctx_${meta.id}`}
+        {/* B. Central Anatomical Visualisation (clean, borderless stage) */}
+        <div className="flex flex-1 items-center justify-center py-4 sm:py-6 min-h-[280px] sm:min-h-[380px] w-full">
+          <div
+            key={meta.id}
+            className="morrow-modal-enter flex items-center justify-center"
+          >
+            <img
+              src={meta.image}
+              alt={meta.alt}
+              width={400}
+              height={400}
+              decoding="async"
+              className={cn(
+                'h-[260px] w-[260px] sm:h-[340px] sm:w-[340px] xl:h-[390px] xl:w-[390px] object-contain select-none transition-transform duration-300',
+                isLight
+                  ? 'drop-shadow-[0_22px_34px_rgba(37,42,37,0.12)]'
+                  : 'drop-shadow-[0_24px_38px_rgba(0,0,0,0.62)]'
+              )}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* C. Spacious Bottom Intelligence Information Panel */}
+      <div
+        key={`ctx_${meta.id}`}
+        className={cn(
+          'morrow-modal-enter mt-5 rounded-[14px] border p-5 transition-colors duration-200',
+          isLight
+            ? 'border-[#E5E9E1] bg-[#F8F9F6] text-[#252A25]'
+            : 'border-[#303830] bg-[#171B17] text-[#F1F3ED]'
+        )}
+      >
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 shrink-0 rounded-full bg-[#789575]" />
+              <span
+                className={cn(
+                  'text-[12px] font-medium tracking-wide uppercase',
+                  isLight ? 'text-[#747A73]' : 'text-[#929B91]'
+                )}
+              >
+                {meta.title}
+              </span>
+            </div>
+            <p className="mt-1.5 text-[24px] font-semibold tracking-tight tabular-nums leading-tight">
+              {viewModel.status}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={onOpenEditor}
+            className={cn(
+              'morrow-press inline-flex shrink-0 items-center gap-1.5 rounded-[10px] border px-3.5 py-2 text-[12.5px] font-medium cursor-pointer',
+              isLight
+                ? 'border-[#D6DDD0] bg-[#E5E8CE] text-[#252A25] hover:bg-[#D9DEC0]'
+                : 'border-[#384238] bg-[#242C24] text-[#E5E8CE] hover:bg-[#2E382E]'
+            )}
+          >
+            {viewModel.hasData ? 'Update Record' : 'Add Record'}
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
+
+        <p
           className={cn(
-            'morrow-modal-enter absolute bottom-3 left-3 right-3 rounded-[12px] border p-3.5 backdrop-blur-sm transition-colors duration-200',
-            isLight
-              ? 'border-[#E5E9E1] bg-white/95 text-[#252A25] shadow-sm'
-              : 'border-[#303830] bg-[#1C221D]/95 text-[#F1F3ED]'
+            'mt-2.5 text-[13.5px] leading-relaxed',
+            isLight ? 'text-[#747A73]' : 'text-[#929B91]'
           )}
         >
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="h-2 w-2 shrink-0 rounded-full bg-[#789575]" />
-                <span className={cn('text-[11px] font-medium truncate', isLight ? 'text-[#747A73]' : 'text-[#929B91]')}>
-                  {meta.title}
-                </span>
-              </div>
-              <p className="mt-0.5 text-[16px] font-semibold tracking-tight tabular-nums">
-                {viewModel.status}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={onOpenEditor}
-              className={cn(
-                'morrow-press inline-flex shrink-0 items-center gap-1 rounded-[8px] border px-2.5 py-1 text-[11.5px] font-medium cursor-pointer',
-                isLight
-                  ? 'border-[#E5E9E1] bg-[#E5E8CE]/75 text-[#252A25] hover:bg-[#E5E8CE]'
-                  : 'border-[#384238] bg-[#242C24] text-[#E5E8CE] hover:bg-[#2E382E]'
-              )}
-            >
-              {viewModel.hasData ? 'Update' : 'Add Record'}
-              <ArrowRight className="h-3 w-3" />
-            </button>
-          </div>
+          {meta.description}
+        </p>
 
-          <p className={cn('mt-1 text-[11.5px] leading-snug line-clamp-2', isLight ? 'text-[#747A73]' : 'text-[#929B91]')}>
-            {meta.description}
-          </p>
-
-          <div className={cn('mt-2 flex items-center justify-between border-t pt-2 text-[11.5px]', isLight ? 'border-[#E5E9E1]' : 'border-[#303830]')}>
-            <span className={isLight ? 'text-[#747A73]' : 'text-[#929B91]'}>
-              {viewModel.primaryMetricLabel}
-            </span>
-            <span className="font-semibold tabular-nums">{viewModel.primaryMetricValue}</span>
-          </div>
+        <div
+          className={cn(
+            'mt-4 flex items-center justify-between border-t pt-3.5 text-[13px]',
+            isLight ? 'border-[#E5E9E1]' : 'border-[#303830]'
+          )}
+        >
+          <span className={isLight ? 'text-[#747A73]' : 'text-[#929B91]'}>
+            {viewModel.primaryMetricLabel}
+          </span>
+          <span className="font-semibold tabular-nums">
+            {viewModel.primaryMetricValue}
+          </span>
         </div>
       </div>
     </div>
@@ -796,7 +819,7 @@ export function BodyCategoryEditorModal({
     >
       <div className="space-y-4">
         <div className="flex items-center gap-3 rounded-[10px] border border-[#303830] bg-[#171B17] p-3">
-          <img src={meta.image} alt={meta.alt} className="h-12 w-12 shrink-0 object-contain" />
+          <img src={meta.image} alt={meta.alt} width={48} height={48} loading="lazy" decoding="async" className="h-12 w-12 shrink-0 object-contain" />
           <div>
             <p className="text-[14px] font-semibold text-[#F1F3ED]">{meta.title}</p>
             <p className="text-[12px] text-[#9EA79D]">{meta.description}</p>
