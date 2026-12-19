@@ -21,6 +21,17 @@ import {
   validateFinanceCSVRows,
   validateHealthCSVRows,
 } from '../src/utils/csv';
+import {
+  buildHistoricalParamMap,
+  computeParamStatus,
+  extractLabParametersFromText,
+  inferReportCategory,
+} from '../src/utils/labParser';
+import {
+  BODY_CATEGORIES,
+  buildCategoryViewModel,
+  EMPTY_SELF_REPORTED,
+} from '../src/components/health/BodyIntelligenceCard';
 
 describe('Financial Calculations', () => {
   const sampleTx: Transaction[] = [
@@ -329,5 +340,160 @@ describe('Storage CRUD & Empty States & AI Evidence Grounding', () => {
     }
     expect(ctx.finance.totalIncome).toBeGreaterThan(0);
     expect(filterRecordsByDate(demo.transactions, { period: '30d' }, '2026-12-19').length).toBeGreaterThan(0);
+  });
+});
+
+describe('Medical Report Lab Extraction & Historical Tracking', () => {
+  it('extracts lab parameters, units, and printed reference ranges without assuming missing ones', () => {
+    const samplePages = [
+      {
+        page: 1,
+        text: [
+          'Complete Blood Count',
+          'Hemoglobin 14.2 g/dL 13.0 - 17.0',
+          'Vitamin D 18 ng/mL 30 - 100',
+          'TSH 2.4 uIU/mL',
+        ].join('\n'),
+      },
+    ];
+
+    const params = extractLabParametersFromText(samplePages);
+    expect(params).toHaveLength(3);
+    expect(params[0].name).toBe('Hemoglobin');
+    expect(params[0].value).toBe(14.2);
+    expect(params[0].unit).toBe('g/dL');
+    expect(params[0].referenceMin).toBe(13);
+    expect(params[0].referenceMax).toBe(17);
+    expect(params[0].status).toBe('within_range');
+
+    expect(params[1].status).toBe('below_range');
+    expect(params[2].referenceMin).toBeNull();
+    expect(params[2].referenceMax).toBeNull();
+    expect(params[2].status).toBe('range_unavailable');
+    expect(inferReportCategory(samplePages[0].text, 'cbc.pdf')).toBe('Complete Blood Count (CBC)');
+  });
+
+  it('keeps incompatible units separate when building historical parameter trends', () => {
+    const series = buildHistoricalParamMap([
+      {
+        id: 'r1',
+        reportName: 'Jan Lab',
+        reportCategory: 'Vitamin B12 & Vitamin D',
+        testDate: '2026-01-10',
+        fileName: 'jan.pdf',
+        fileType: 'PDF',
+        fileSizeBytes: 100,
+        uploadedAt: '2026-01-10T00:00:00Z',
+        extractionMethod: 'pdf-text',
+        parameters: [
+          { id: 'p1', name: 'Vitamin D', value: 18, unit: 'ng/mL', referenceMin: 30, referenceMax: 100, status: computeParamStatus(18, 30, 100), confidence: 'high', sourcePage: 1 },
+        ],
+      },
+      {
+        id: 'r2',
+        reportName: 'Jun Lab',
+        reportCategory: 'Vitamin B12 & Vitamin D',
+        testDate: '2026-06-15',
+        fileName: 'jun.pdf',
+        fileType: 'PDF',
+        fileSizeBytes: 100,
+        uploadedAt: '2026-06-15T00:00:00Z',
+        extractionMethod: 'pdf-text',
+        parameters: [
+          { id: 'p2', name: 'Vitamin D', value: 32, unit: 'ng/mL', referenceMin: 30, referenceMax: 100, status: computeParamStatus(32, 30, 100), confidence: 'high', sourcePage: 1 },
+        ],
+      },
+      {
+        id: 'r3',
+        reportName: 'Sep Lab',
+        reportCategory: 'Vitamin B12 & Vitamin D',
+        testDate: '2026-09-01',
+        fileName: 'sep.pdf',
+        fileType: 'PDF',
+        fileSizeBytes: 100,
+        uploadedAt: '2026-09-01T00:00:00Z',
+        extractionMethod: 'pdf-text',
+        parameters: [
+          { id: 'p3', name: 'Vitamin D', value: 85, unit: 'nmol/L', referenceMin: 75, referenceMax: 250, status: computeParamStatus(85, 75, 250), confidence: 'high', sourcePage: 1 },
+        ],
+      },
+    ]);
+
+    expect(series).toHaveLength(2);
+    const ngMl = series.find((s) => s.unit === 'ng/mL');
+    expect(ngMl?.points).toHaveLength(2);
+    expect(ngMl?.hasUnitMismatch).toBe(true);
+  });
+});
+
+describe('Interactive Body Intelligence Centralized State', () => {
+  it('produces distinct titles, illustrations, metrics, and honest Not logged states across all 7 categories', () => {
+    const empty = createEmptyDataset();
+    const emptySummary = computeHealthSummary([], empty.settings);
+
+    const titles = new Set<string>();
+    const images = new Set<string>();
+
+    for (const cat of BODY_CATEGORIES) {
+      const vm = buildCategoryViewModel(
+        cat.id,
+        emptySummary,
+        [],
+        EMPTY_SELF_REPORTED,
+        empty.settings
+      );
+      titles.add(vm.meta.title);
+      images.add(vm.meta.image);
+      expect(vm.metrics.length).toBe(3);
+      expect(vm.meta.image.endsWith('.png')).toBe(true);
+      expect(vm.insight.toLowerCase()).toContain('not logged');
+    }
+
+    expect(titles.size).toBe(7);
+    expect(images.size).toBe(7);
+  });
+});
+
+describe('Financial & CSV Edge Cases', () => {
+  it('computes negative savings rate accurately when expenses exceed income', () => {
+    const txs: Transaction[] = [
+      { id: 'e1', date: '2026-12-01', description: 'Freelance', category: 'Freelance', type: 'income', amount: 1000, source: 'manual', createdAt: '2026-12-01T00:00:00Z' },
+      { id: 'e2', date: '2026-12-02', description: 'Rent', category: 'Housing', type: 'expense', amount: 1500, source: 'manual', createdAt: '2026-12-02T00:00:00Z' },
+    ];
+    const summary = computeFinanceSummary(txs);
+    expect(summary.netSavings).toBe(-500);
+    expect(summary.savingsRate).toBe(-50);
+  });
+
+  it('avoids NaN or Infinity when total income is zero with positive expenses', () => {
+    const txs: Transaction[] = [
+      { id: 'z1', date: '2026-12-02', description: 'Rent', category: 'Housing', type: 'expense', amount: 1200, source: 'manual', createdAt: '2026-12-02T00:00:00Z' },
+    ];
+    const summary = computeFinanceSummary(txs);
+    expect(summary.netSavings).toBe(-1200);
+    expect(summary.savingsRate).toBe(0);
+    expect(Number.isFinite(summary.savingsRate)).toBe(true);
+  });
+
+  it('handles empty CSV files cleanly without throwing', () => {
+    const parsed = parseCSVString('   \n  ', 'empty.csv');
+    expect(parsed.headers).toHaveLength(0);
+    expect(parsed.rows).toHaveLength(0);
+  });
+
+  it('handles missing categories and negative amount signs gracefully in CSV import', () => {
+    const csv = [
+      'Date,Description,Type,Amount',
+      '2026-12-05,City Pharmacy,expense,-420.50',
+      '2026-12-06,Unknown Vendor,expense,100',
+    ].join('\n');
+    const parsed = parseCSVString(csv, 'edge.csv');
+    const mapping = autoDetectFinanceMapping(parsed.headers);
+    const results = validateFinanceCSVRows(parsed.rows, mapping, [], parsed.fileName);
+    expect(results[0].status).toBe('valid');
+    expect(results[0].parsed?.amount).toBe(420.5);
+    expect(results[0].parsed?.category).toBe('Fitness & Health');
+    expect(results[1].status).toBe('valid');
+    expect(results[1].parsed?.category).toBe('Other');
   });
 });

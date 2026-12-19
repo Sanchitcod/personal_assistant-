@@ -38,7 +38,7 @@ export function InsightCard({
   const [expanded, setExpanded] = React.useState(false);
 
   return (
-    <Card className="flex flex-col justify-between p-5 transition-colors hover:border-[#D4DAD0]">
+    <Card className="flex flex-col justify-between p-5 transition-colors hover:border-[#424E42]">
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
@@ -51,19 +51,19 @@ export function InsightCard({
           <Badge variant="outline">{CONFIDENCE_LABELS[insight.confidence]}</Badge>
         </div>
 
-        <h4 className="mt-3 text-[16px] font-semibold leading-snug text-[#252A25]">
+        <h4 className="mt-3 text-[15px] font-semibold leading-snug text-[#F1F3ED]">
           {insight.title}
         </h4>
-        <p className="mt-1.5 text-[14px] leading-relaxed text-[#252A25]/90">
+        <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#9EA79D]">
           {insight.observation}
         </p>
 
         {insight.supportingData.length > 0 && (
-          <ul className="mt-3 space-y-1 rounded-[8px] border border-[#E8EBE5] bg-[#F8F9F6] px-3 py-2.5">
+          <ul className="mt-3 space-y-1.5 rounded-[8px] border border-[#303830] bg-[#171B17] px-3 py-2.5">
             {insight.supportingData.map((line, i) => (
               <li
                 key={i}
-                className="flex items-start gap-2 text-[12px] text-[#252A25]"
+                className="flex items-start gap-2 text-[12px] text-[#F1F3ED]/90 tabular-nums"
               >
                 <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#789575]" />
                 <span>{line}</span>
@@ -73,12 +73,12 @@ export function InsightCard({
         )}
       </div>
 
-      <div className="mt-4 pt-3 border-t border-[#E8EBE5]">
+      <div className="mt-4 pt-3 border-t border-[#303830]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#789575] hover:text-[#678364] cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#E5E8CE] hover:text-[#789575] transition-colors cursor-pointer"
           >
             {expanded ? (
               <>
@@ -122,32 +122,32 @@ export function InsightCard({
         </div>
 
         {expanded && (
-          <div className="mt-3 space-y-2.5 rounded-[8px] bg-[#F8F9F6] p-3 text-[12px] text-[#747A73]">
+          <div className="mt-3 space-y-2.5 rounded-[8px] border border-[#303830] bg-[#171B17] p-3 text-[12px] text-[#9EA79D]">
             <div>
-              <span className="font-semibold text-[#252A25]">Reasoning: </span>
+              <span className="font-semibold text-[#F1F3ED]">Reasoning: </span>
               {insight.reasoning}
             </div>
             <div>
-              <span className="font-semibold text-[#252A25]">Limitations: </span>
+              <span className="font-semibold text-[#F1F3ED]">Limitations: </span>
               {insight.limitations}
             </div>
             {insight.evidenceRefs && insight.evidenceRefs.length > 0 ? (
               <div>
-                <p className="mb-1.5 font-semibold text-[#252A25]">
+                <p className="mb-1.5 font-semibold text-[#F1F3ED]">
                   Traceable source records:
                 </p>
                 <div className="space-y-1">
                   {insight.evidenceRefs.map((ref) => (
                     <div
                       key={ref.id}
-                      className="flex items-center justify-between gap-2 rounded-[8px] border border-[#E8EBE5] bg-white px-2.5 py-1.5 text-[12px]"
+                      className="flex items-center justify-between gap-2 rounded-[6px] border border-[#303830] bg-[#1C221D] px-2.5 py-1.5 text-[12px]"
                     >
-                      <span className="flex items-center gap-1.5 truncate text-[#252A25]">
+                      <span className="flex items-center gap-1.5 truncate text-[#F1F3ED]">
                         <FileText className="h-3 w-3 shrink-0 text-[#789575]" />
-                        <span className="text-[#747A73]">{ref.date}</span>
+                        <span className="text-[#9EA79D] tabular-nums">{ref.date}</span>
                         <span className="truncate">{ref.label}</span>
                       </span>
-                      <span className="shrink-0 font-medium text-[#252A25]">
+                      <span className="shrink-0 font-medium text-[#E5E8CE] tabular-nums">
                         {ref.value}
                       </span>
                     </div>

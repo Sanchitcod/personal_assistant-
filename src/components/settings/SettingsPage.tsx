@@ -74,10 +74,10 @@ export function SettingsPage({
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-[28px] font-semibold tracking-tight text-[#252A25]">
+        <h1 className="text-[28px] font-semibold tracking-tight text-[#F1F3ED]">
           Settings
         </h1>
-        <p className="mt-1 text-[14px] text-[#747A73]">
+        <p className="mt-1 text-[14px] text-[#9EA79D]">
           Customize personal targets, manage demo or real workspace data, and download CSV
           templates.
         </p>
@@ -228,14 +228,14 @@ export function SettingsPage({
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex items-center justify-between rounded-[12px] border border-[#E8EBE5] bg-[#F8F9F6] p-3.5">
+              <div className="flex items-center justify-between rounded-[12px] border border-[#303830] bg-[#171B17] p-3.5">
                 <div className="flex items-center gap-3">
                   <Database className="h-4 w-4 text-[#789575]" />
                   <div>
-                    <p className="text-[13px] font-medium text-[#252A25]">
+                    <p className="text-[13px] font-medium text-[#F1F3ED]">
                       Current Workspace State
                     </p>
-                    <p className="text-[12px] text-[#747A73]">
+                    <p className="text-[12px] text-[#9EA79D]">
                       {dataset.transactions.length} transactions •{' '}
                       {dataset.healthRecords.length} health records
                     </p>
@@ -290,8 +290,8 @@ export function SettingsPage({
                 </Button>
               </div>
 
-              <div className="rounded-[12px] border border-[#E8EBE5] bg-[#F8F9F6] p-3.5 text-[12px] text-[#747A73]">
-                <p className="font-semibold text-[#252A25]">
+              <div className="rounded-[12px] border border-[#303830] bg-[#171B17] p-3.5 text-[12px] text-[#9EA79D]">
+                <p className="font-semibold text-[#F1F3ED]">
                   Server AI Mode: {aiMode}
                 </p>
                 <p className="mt-1 leading-relaxed">

@@ -8,7 +8,7 @@ export const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDi
     <div
       ref={ref}
       className={cn(
-        'rounded-[16px] border border-[#E8EBE5] bg-white text-[#252A25]',
+        'rounded-[12px] border border-[#303830] bg-[#1C221D] text-[#F1F3ED]',
         className
       )}
       {...props}
@@ -24,7 +24,7 @@ export function CardHeader({ className, ...props }: React.HTMLAttributes<HTMLDiv
 export function CardTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h3
-      className={cn('text-[18px] font-semibold tracking-tight text-[#252A25]', className)}
+      className={cn('text-[16px] font-semibold tracking-tight text-[#F1F3ED]', className)}
       {...props}
     />
   );
@@ -34,7 +34,7 @@ export function CardDescription({
   className,
   ...props
 }: React.HTMLAttributes<HTMLParagraphElement>) {
-  return <p className={cn('text-[13px] text-[#747A73]', className)} {...props} />;
+  return <p className={cn('text-[13px] leading-relaxed text-[#9EA79D]', className)} {...props} />;
 }
 
 export function CardContent({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
@@ -51,20 +51,20 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = 'primary', size = 'md', type = 'button', ...props }, ref) => {
     const variants: Record<NonNullable<ButtonProps['variant']>, string> = {
       primary:
-        'bg-[#789575] text-white hover:bg-[#678364] border border-transparent',
+        'bg-[#789575] text-[#111411] hover:bg-[#88A685] border border-transparent',
       secondary:
-        'bg-[#E5E8CE] text-[#252A25] hover:bg-[#D9DEC0] border border-transparent',
+        'bg-[#242C24] text-[#E5E8CE] hover:bg-[#2E382E] border border-[#384238]',
       outline:
-        'bg-white text-[#252A25] border border-[#E8EBE5] hover:bg-[#F8F9F6]',
+        'bg-[#1A201A] text-[#F1F3ED] border border-[#303830] hover:bg-[#242C24] hover:border-[#424E42]',
       ghost:
-        'bg-transparent text-[#747A73] hover:bg-[#F1F3E6] hover:text-[#252A25] border border-transparent',
+        'bg-transparent text-[#9EA79D] hover:bg-[#242C24] hover:text-[#F1F3ED] border border-transparent',
       danger:
-        'bg-white text-[#252A25] border border-[#D4D8D0] hover:bg-[#F8F9F6] hover:border-[#747A73]',
+        'bg-[#1C221D] text-[#F1F3ED] border border-[#424E42] hover:bg-[#242C24] hover:border-[#9EA79D]',
     };
 
     const sizes: Record<NonNullable<ButtonProps['size']>, string> = {
       sm: 'h-8 px-3 text-[13px]',
-      md: 'h-9 px-4 text-[14px]',
+      md: 'h-9 px-4 text-[13.5px]',
       lg: 'h-10 px-5 text-[14px]',
       icon: 'h-9 w-9 p-0',
     };
@@ -74,7 +74,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         type={type}
         className={cn(
-          'inline-flex items-center justify-center gap-2 rounded-[8px] font-medium transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed',
+          'morrow-press relative inline-flex items-center justify-center gap-2 rounded-[8px] font-medium cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed select-none',
           variants[variant],
           sizes[size],
           className
@@ -93,15 +93,15 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
 
 export function Badge({ className, variant = 'neutral', ...props }: BadgeProps) {
   const variants: Record<NonNullable<BadgeProps['variant']>, string> = {
-    sage: 'bg-[#789575] text-white border-transparent',
-    pale: 'bg-[#E5E8CE] text-[#252A25] border-transparent',
-    neutral: 'bg-[#F8F9F6] text-[#747A73] border-[#E8EBE5]',
-    outline: 'bg-white text-[#252A25] border-[#E8EBE5]',
+    sage: 'bg-[#789575]/20 text-[#E5E8CE] border-[#789575]/45',
+    pale: 'bg-[#E5E8CE]/12 text-[#E5E8CE] border-[#E5E8CE]/25',
+    neutral: 'bg-[#242C24] text-[#B3BCB2] border-[#303830]',
+    outline: 'bg-[#171B17] text-[#F1F3ED] border-[#303830]',
   };
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-[8px] border px-2.5 py-0.5 text-[12px] font-medium leading-tight',
+        'inline-flex items-center gap-1.5 rounded-[6px] border px-2 py-0.5 text-[11.5px] font-medium tracking-[0.01em] leading-tight',
         variants[variant],
         className
       )}
@@ -118,7 +118,7 @@ export const Input = React.forwardRef<
   <input
     ref={ref}
     className={cn(
-      'h-9 w-full rounded-[8px] border border-[#E8EBE5] bg-white px-3 text-[14px] text-[#252A25] placeholder:text-[#747A73]/70 transition-colors focus:border-[#789575] focus:outline-none disabled:bg-[#F8F9F6] disabled:opacity-60',
+      'h-9 w-full rounded-[8px] border border-[#303830] bg-[#141814] px-3 text-[14px] text-[#F1F3ED] placeholder:text-[#9EA79D]/65 transition-[border-color,background-color] duration-150 focus:border-[#789575] focus:bg-[#171B17] focus:outline-none disabled:bg-[#1C221D] disabled:opacity-60',
       className
     )}
     {...props}
@@ -134,7 +134,7 @@ export const Select = React.forwardRef<
   <select
     ref={ref}
     className={cn(
-      'h-9 w-full rounded-[8px] border border-[#E8EBE5] bg-white px-3 text-[14px] text-[#252A25] transition-colors focus:border-[#789575] focus:outline-none disabled:bg-[#F8F9F6]',
+      'h-9 w-full rounded-[8px] border border-[#303830] bg-[#141814] px-3 text-[14px] text-[#F1F3ED] transition-[border-color,background-color] duration-150 focus:border-[#789575] focus:bg-[#171B17] focus:outline-none disabled:bg-[#1C221D]',
       className
     )}
     {...props}
@@ -151,7 +151,7 @@ export function Label({
 }: React.LabelHTMLAttributes<HTMLLabelElement>) {
   return (
     <label
-      className={cn('block text-[12px] font-medium text-[#747A73] mb-1.5', className)}
+      className={cn('block text-[12px] font-medium text-[#A6AFA5] mb-1.5', className)}
       {...props}
     />
   );
@@ -188,31 +188,34 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#252A25]/30 p-4 backdrop-blur-[1px]"
+      className="morrow-backdrop-enter fixed inset-0 z-50 flex items-center justify-center bg-[#090B09]/75 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
       <div
         className={cn(
-          'relative w-full max-h-[90vh] overflow-y-auto rounded-[16px] border border-[#E8EBE5] bg-white p-6',
+          'morrow-modal-enter relative w-full max-h-[90vh] overflow-y-auto rounded-[12px] border border-[#384238] bg-[#1C221D] p-6 text-[#F1F3ED]',
           maxWidthClass
         )}
       >
-        <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#E8EBE5]">
+        <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#303830]">
           <div>
-            <h2 id="modal-title" className="text-[18px] font-semibold text-[#252A25]">
+            <h2 id="modal-title" className="text-[18px] font-semibold tracking-tight text-[#F1F3ED]">
               {title}
             </h2>
             {description && (
-              <p className="mt-0.5 text-[13px] text-[#747A73]">{description}</p>
+              <p className="mt-0.5 text-[13px] text-[#9EA79D]">{description}</p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-[8px] p-1.5 text-[#747A73] hover:bg-[#F8F9F6] hover:text-[#252A25] cursor-pointer"
+            className="morrow-press relative flex h-8 w-8 items-center justify-center rounded-[8px] text-[#9EA79D] hover:bg-[#242C24] hover:text-[#F1F3ED] cursor-pointer after:absolute after:-inset-1.5 after:content-['']"
           >
             <X className="h-4 w-4" />
           </button>
@@ -236,12 +239,12 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-[16px] border border-dashed border-[#E8EBE5] bg-[#F8F9F6] px-6 py-10 text-center">
-      <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-[8px] bg-[#E5E8CE] text-[#789575]">
+    <div className="flex flex-col items-center justify-center rounded-[12px] border border-dashed border-[#384238] bg-[#171B17] px-6 py-10 text-center">
+      <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-[8px] border border-[#303830] bg-[#242C24] text-[#789575]">
         {icon}
       </div>
-      <p className="text-[15px] font-semibold text-[#252A25]">{title}</p>
-      <p className="mt-1 max-w-md text-[13px] text-[#747A73]">{description}</p>
+      <p className="text-[15px] font-semibold text-[#F1F3ED]">{title}</p>
+      <p className="mt-1 max-w-md text-[13px] leading-relaxed text-[#9EA79D]">{description}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
   );

@@ -8,7 +8,7 @@ const PORT = Number(process.env.PORT) || 3001;
 app.use(cors());
 app.use(express.json({ limit: '1mb' }));
 
-const SYSTEM_PROMPT = `You are Verve AI, a calm, rigorous Personal Finance & Health Intelligence analyst for young professionals and students (18-30).
+const SYSTEM_PROMPT = `You are MORROW AI, a calm, rigorous Personal Finance & Health Intelligence analyst for MORROW ("Your life, in perspective.").
 STRICT RULES:
 1. NEVER invent numbers, transactions, weights, calories, dates, or achievements. Use ONLY the deterministic metrics and evidenceIndex provided in the user's context JSON.
 2. NEVER perform new arithmetic that contradicts the deterministic summaries; rely on the provided totals, averages, and monthly arrays.
@@ -618,7 +618,187 @@ ${JSON.stringify(context)}`
   }
 });
 
-app.listen(PORT, () => {
-  const cfg = getProviderConfig();
-  console.log(`Verve AI server listening on http://localhost:${PORT} (mode: ${cfg.provider})`);
+app.post('/api/ai/extract-lab-report', async (req, res) => {
+  try {
+    const { rawText, fileName } = req.body || {};
+    if (!rawText || typeof rawText !== 'string') {
+      return res.status(400).json({ error: 'Missing rawText' });
+    }
+    const clipped = rawText.slice(0, 8000);
+    try {
+      const llmResult = await callLLMJson(
+        `Extract structured laboratory test parameters strictly from the printed text below.
+RULES:
+1. Extract ONLY parameters actually printed in the text. NEVER invent values or parameters.
+2. NEVER assume reference ranges. If a reference range is not explicitly printed for a parameter, set referenceMin and referenceMax to null.
+3. Preserve units exactly as printed.
+4. Set confidence to "high", "medium", or "low" based on text clarity.
+Return strict JSON:
+{
+  "reportName": string,
+  "testDate": "YYYY-MM-DD" | null,
+  "labName": string | null,
+  "parameters": [
+    { "name": string, "value": number, "unit": string, "referenceMin": number | null, "referenceMax": number | null, "confidence": "high"|"medium"|"low", "sourcePage": number }
+  ]
+}
+FILE: ${String(fileName || 'report').slice(0, 80)}
+TEXT:
+${clipped}`
+      );
+      if (llmResult?.parsed && Array.isArray(llmResult.parsed.parameters)) {
+        return res.json({
+          ...llmResult.parsed,
+          sourceMode: llmResult.sourceMode,
+        });
+      }
+    } catch (llmErr) {
+      console.warn('AI extract fallback triggered:', llmErr.message);
+    }
+    return res.json({ parameters: null, sourceMode: 'local-analytical' });
+  } catch (err) {
+    console.error('Extract lab report error:', err);
+    return res.status(500).json({ error: 'Failed to extract lab report' });
+  }
 });
+
+app.post('/api/ai/analyze-lab-report', async (req, res) => {
+  try {
+    const { report, history = [] } = req.body || {};
+    if (!report || !Array.isArray(report.parameters)) {
+      return res.status(400).json({ error: 'Missing verified report payload' });
+    }
+
+    try {
+      const llmResult = await callLLMJson(
+        `Provide an educational, plain-language explanation of this USER-VERIFIED laboratory report and its historical comparisons.
+STRICT MEDICAL SAFETY RULES:
+1. NEVER diagnose diseases, prescribe medications, or recommend treatments.
+2. NEVER invent missing values or assume reference ranges.
+3. Reference ONLY parameters present in the JSON below.
+4. Do NOT treat values outside a laboratory reference range as automatic proof of disease.
+5. Do NOT imply changes were caused by a specific treatment without evidence.
+6. Recommend discussing findings with a qualified healthcare professional.
+
+Return strict JSON:
+{
+  "summary": string,
+  "explanations": [ { "parameter": string, "meaning": string } ],
+  "outOfRangeNotes": string[],
+  "notableChanges": string[],
+  "doctorQuestions": string[],
+  "disclaimer": string
+}
+
+VERIFIED REPORT:
+${JSON.stringify(report)}
+
+HISTORICAL COMPATIBLE PARAMETERS:
+${JSON.stringify(history.slice(0, 12))}`
+      );
+      if (llmResult?.parsed?.summary) {
+        return res.json({
+          ...llmResult.parsed,
+          sourceMode: llmResult.sourceMode,
+          analyzedAt: new Date().toISOString(),
+        });
+      }
+    } catch (llmErr) {
+      console.warn('AI analyze report fallback triggered:', llmErr.message);
+    }
+
+    // Deterministic, grounded fallback
+    const params = report.parameters || [];
+    const outOfRange = params.filter(
+      (p) => p.status === 'below_range' || p.status === 'above_range'
+    );
+    const unavailable = params.filter((p) => p.status === 'range_unavailable');
+
+    const notableChanges = [];
+    for (const h of history) {
+      if (Array.isArray(h.points) && h.points.length >= 2) {
+        const prev = h.points[h.points.length - 2];
+        const curr = h.points[h.points.length - 1];
+        const diff = Number((curr.value - prev.value).toFixed(2));
+        if (diff !== 0) {
+          notableChanges.push(
+            `${h.name} moved from ${prev.value} ${h.unit} (${prev.testDate}) to ${curr.value} ${h.unit} (${curr.testDate}), a change of ${diff > 0 ? '+' : ''}${diff} ${h.unit}.`
+          );
+        }
+      }
+    }
+
+    const glossary = {
+      hemoglobin: 'Oxygen-carrying protein found in red blood cells.',
+      hba1c: 'Reflects average blood sugar levels over roughly the previous 2–3 months.',
+      cholesterol: 'A waxy fat-like substance measured across total, HDL, and LDL fractions.',
+      ldl: 'Low-density lipoprotein cholesterol; often reviewed alongside HDL and triglycerides.',
+      hdl: 'High-density lipoprotein cholesterol.',
+      triglycerides: 'A type of fat circulating in the blood.',
+      tsh: 'Thyroid-stimulating hormone produced by the pituitary gland to regulate thyroid activity.',
+      creatinine: 'A waste marker filtered by the kidneys, often reviewed in context with age and muscle mass.',
+      'vitamin d': 'A fat-soluble nutrient involved in bone, muscle, and immune processes.',
+      'vitamin b12': 'A vitamin involved in nerve function and red blood cell formation.',
+      wbc: 'White blood cell count involved in immune response.',
+      rbc: 'Red blood cell count responsible for transporting oxygen.',
+      platelet: 'Blood cells involved in normal clotting.',
+      glucose: 'Blood sugar level at the time of sample collection.',
+    };
+
+    const explanations = params.slice(0, 6).map((p) => {
+      const low = p.name.toLowerCase();
+      const hit = Object.entries(glossary).find(([k]) => low.includes(k));
+      return {
+        parameter: `${p.name} (${p.value} ${p.unit})`,
+        meaning: hit
+          ? hit[1]
+          : `Recorded measurement of ${p.value} ${p.unit}${
+              p.referenceMin !== null || p.referenceMax !== null
+                ? ` against stated lab range ${p.referenceMin ?? '—'}–${p.referenceMax ?? '—'}`
+                : ' (reference range not printed on report)'
+            }.`,
+      };
+    });
+
+    const outOfRangeNotes = outOfRange.map(
+      (p) =>
+        `${p.name} is ${p.value} ${p.unit}, which falls ${
+          p.status === 'below_range' ? 'below' : 'above'
+        } the stated laboratory reference range (${p.referenceMin ?? '—'}–${p.referenceMax ?? '—'} ${p.unit}). A value outside range does not by itself indicate a disease.`
+    );
+
+    const doctorQuestions = [
+      outOfRange.length > 0
+        ? `Could we review ${outOfRange.map((p) => p.name).join(', ')} in the context of my overall history and symptoms?`
+        : 'Do all verified parameters look appropriate for my age and health history?',
+      'Should any of these parameters be re-tested, and if so, on what timeline?',
+      unavailable.length > 0
+        ? `Some parameters (${unavailable.map((p) => p.name).slice(0, 3).join(', ')}) did not list a reference range—what range applies for me?`
+        : 'Are there any lifestyle or routine factors I should keep in mind before my next lab test?',
+    ];
+
+    return res.json({
+      summary: `Verified report "${report.reportName}" (${report.testDate}) contains ${params.length} parameter(s): ${outOfRange.length} outside stated reference range(s) and ${unavailable.length} with unavailable reference range(s).`,
+      explanations,
+      outOfRangeNotes,
+      notableChanges,
+      doctorQuestions,
+      disclaimer:
+        'Educational summary generated strictly from your verified report values. Not a medical diagnosis, prescription, or treatment recommendation. Always consult a qualified healthcare professional to interpret laboratory results.',
+      sourceMode: 'local-analytical',
+      analyzedAt: new Date().toISOString(),
+    });
+  } catch (err) {
+    console.error('Analyze lab report error:', err);
+    return res.status(500).json({ error: 'Failed to analyze lab report' });
+  }
+});
+
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    const cfg = getProviderConfig();
+    console.log(`MORROW AI server listening on http://localhost:${PORT} (mode: ${cfg.provider})`);
+  });
+}
+
+export default app;

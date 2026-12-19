@@ -196,10 +196,10 @@ export function YearInReviewPage({ dataset }: YearInReviewPageProps) {
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <Badge variant="pale">Annual Synthesis</Badge>
-          <h1 className="mt-1.5 text-[28px] font-semibold tracking-tight text-[#252A25]">
+          <h1 className="mt-1.5 text-[28px] font-semibold tracking-tight text-[#F1F3ED]">
             Year in Review
           </h1>
-          <p className="mt-1 text-[14px] text-[#747A73]">
+          <p className="mt-1 text-[14px] text-[#9EA79D]">
             Annual reflection across savings progression, spending shifts, physical consistency,
             and lifestyle patterns—with granular privacy exclusions.
           </p>
@@ -237,14 +237,14 @@ export function YearInReviewPage({ dataset }: YearInReviewPageProps) {
 
       {/* Privacy Controls Drawer */}
       {privacyOpen && (
-        <Card className="border-[#789575]/40 bg-[#F8F9F6] p-5">
+        <Card className="border-[#789575]/40 bg-[#171B17] p-5">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h2 className="flex items-center gap-2 text-[15px] font-semibold text-[#252A25]">
+              <h2 className="flex items-center gap-2 text-[15px] font-semibold text-[#F1F3ED]">
                 <EyeOff className="h-4 w-4 text-[#789575]" />
                 Shareable Report Privacy Controls
               </h2>
-              <p className="mt-0.5 text-[12px] text-[#747A73]">
+              <p className="mt-0.5 text-[12px] text-[#9EA79D]">
                 Exclude entire domains, categories, or individual records before generating or sharing
                 your Year in Review.
               </p>
@@ -269,8 +269,8 @@ export function YearInReviewPage({ dataset }: YearInReviewPageProps) {
           </div>
 
           <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div className="space-y-2 rounded-[12px] border border-[#E8EBE5] bg-white p-3.5">
-              <p className="text-[12px] font-semibold text-[#252A25]">Sections Included</p>
+            <div className="space-y-2 rounded-[12px] border border-[#303830] bg-[#1C221D] p-3.5">
+              <p className="text-[12px] font-semibold text-[#F1F3ED]">Sections Included</p>
               <label className="flex items-center gap-2 text-[13px] cursor-pointer">
                 <input
                   type="checkbox"
@@ -291,8 +291,8 @@ export function YearInReviewPage({ dataset }: YearInReviewPageProps) {
               </label>
             </div>
 
-            <div className="space-y-2 rounded-[12px] border border-[#E8EBE5] bg-white p-3.5">
-              <p className="text-[12px] font-semibold text-[#252A25]">
+            <div className="space-y-2 rounded-[12px] border border-[#303830] bg-[#1C221D] p-3.5">
+              <p className="text-[12px] font-semibold text-[#F1F3ED]">
                 Exclude Financial Categories
               </p>
               <div className="flex max-h-28 flex-wrap gap-1.5 overflow-y-auto">
@@ -305,8 +305,8 @@ export function YearInReviewPage({ dataset }: YearInReviewPageProps) {
                       onClick={() => toggleCategory(cat)}
                       className={`rounded-[8px] border px-2 py-1 text-[11px] cursor-pointer ${
                         excluded
-                          ? 'border-[#747A73] bg-[#F8F9F6] text-[#747A73] line-through'
-                          : 'border-[#E8EBE5] bg-[#E5E8CE]/60 text-[#252A25]'
+                          ? 'border-[#747A73] bg-[#171B17] text-[#9EA79D] line-through'
+                          : 'border-[#303830] bg-[#242C24] text-[#F1F3ED]'
                       }`}
                     >
                       {cat}
@@ -316,8 +316,8 @@ export function YearInReviewPage({ dataset }: YearInReviewPageProps) {
               </div>
             </div>
 
-            <div className="space-y-2 rounded-[12px] border border-[#E8EBE5] bg-white p-3.5">
-              <p className="text-[12px] font-semibold text-[#252A25]">
+            <div className="space-y-2 rounded-[12px] border border-[#303830] bg-[#1C221D] p-3.5">
+              <p className="text-[12px] font-semibold text-[#F1F3ED]">
                 Exclude Specific Records ({excludedRecordIds.length} excluded)
               </p>
               <div className="max-h-28 space-y-1 overflow-y-auto text-[11px]">
@@ -338,7 +338,7 @@ export function YearInReviewPage({ dataset }: YearInReviewPageProps) {
                         />
                         <span className="truncate">{t.description}</span>
                       </span>
-                      <span className="shrink-0 text-[#747A73]">{t.date.slice(5)}</span>
+                      <span className="shrink-0 text-[#9EA79D]">{t.date.slice(5)}</span>
                     </label>
                   ))}
               </div>
@@ -360,7 +360,7 @@ export function YearInReviewPage({ dataset }: YearInReviewPageProps) {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Sparkles className="h-5 w-5 text-[#789575]" />
-                <h2 className="text-[20px] font-semibold text-[#252A25]">
+                <h2 className="text-[20px] font-semibold text-[#F1F3ED]">
                   {report?.headline || `${selectedYear} Personal Intelligence Reflection`}
                 </h2>
               </div>
@@ -369,7 +369,7 @@ export function YearInReviewPage({ dataset }: YearInReviewPageProps) {
                 Regenerate Narrative
               </Button>
             </div>
-            <p className="mt-3 text-[15px] leading-relaxed text-[#252A25]">
+            <p className="mt-3 text-[15px] leading-relaxed text-[#F1F3ED]">
               {report?.narrative}
             </p>
 
@@ -378,33 +378,33 @@ export function YearInReviewPage({ dataset }: YearInReviewPageProps) {
                 {report.chapters.map((ch, idx) => (
                   <div
                     key={idx}
-                    className="flex flex-col justify-between rounded-[12px] border border-[#E8EBE5] bg-[#F8F9F6] p-4"
+                    className="flex flex-col justify-between rounded-[12px] border border-[#303830] bg-[#171B17] p-4"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">
                         <Badge variant="pale">{ch.domain}</Badge>
                         <Badge variant="outline">{ch.confidence}</Badge>
                       </div>
-                      <h3 className="mt-2.5 text-[15px] font-semibold text-[#252A25]">
+                      <h3 className="mt-2.5 text-[15px] font-semibold text-[#F1F3ED]">
                         {ch.title}
                       </h3>
-                      <p className="mt-1.5 text-[13px] leading-relaxed text-[#747A73]">
+                      <p className="mt-1.5 text-[13px] leading-relaxed text-[#9EA79D]">
                         {ch.summary}
                       </p>
                     </div>
                     {ch.evidenceRefs && ch.evidenceRefs.length > 0 && (
-                      <div className="mt-3 border-t border-[#E8EBE5] pt-2.5 space-y-1">
-                        <p className="text-[11px] font-semibold text-[#252A25]">Evidence:</p>
+                      <div className="mt-3 border-t border-[#303830] pt-2.5 space-y-1">
+                        <p className="text-[11px] font-semibold text-[#F1F3ED]">Evidence:</p>
                         {ch.evidenceRefs.map((ref) => (
                           <div
                             key={ref.id}
-                            className="flex items-center justify-between gap-2 text-[11px] text-[#747A73]"
+                            className="flex items-center justify-between gap-2 text-[11px] text-[#9EA79D]"
                           >
                             <span className="flex items-center gap-1 truncate">
                               <FileText className="h-3 w-3 shrink-0 text-[#789575]" />
                               <span className="truncate">{ref.label}</span>
                             </span>
-                            <span className="shrink-0 font-medium text-[#252A25]">
+                            <span className="shrink-0 font-medium text-[#F1F3ED]">
                               {ref.value}
                             </span>
                           </div>
@@ -417,11 +417,11 @@ export function YearInReviewPage({ dataset }: YearInReviewPageProps) {
             )}
 
             {report?.recommendations && report.recommendations.length > 0 && (
-              <div className="mt-5 rounded-[12px] border border-[#E8EBE5] bg-[#E5E8CE]/40 p-4">
-                <p className="text-[13px] font-semibold text-[#252A25]">
+              <div className="mt-5 rounded-[12px] border border-[#303830] bg-[#242C24]/80 p-4">
+                <p className="text-[13px] font-semibold text-[#F1F3ED]">
                   Focus Points for Next Year
                 </p>
-                <ul className="mt-2 space-y-1.5 text-[13px] text-[#252A25]">
+                <ul className="mt-2 space-y-1.5 text-[13px] text-[#F1F3ED]">
                   {report.recommendations.map((rec, i) => (
                     <li key={i} className="flex items-start gap-2">
                       <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#789575]" />
@@ -449,11 +449,11 @@ export function YearInReviewPage({ dataset }: YearInReviewPageProps) {
                   <div className="h-[200px]">
                     <ResponsiveContainer width="100%" height="100%">
                       <AreaChart data={monthlyFinance} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#E8EBE5" vertical={false} />
-                        <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#747A73' }} axisLine={false} tickLine={false} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#283028" vertical={false} />
+                        <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#9EA79D' }} axisLine={false} tickLine={false} />
                         <YAxis
                           tickFormatter={(v) => formatCompactCurrency(v, dataset.settings.currency)}
-                          tick={{ fontSize: 11, fill: '#747A73' }}
+                          tick={{ fontSize: 11, fill: '#9EA79D' }}
                           axisLine={false}
                           tickLine={false}
                         />
@@ -461,26 +461,26 @@ export function YearInReviewPage({ dataset }: YearInReviewPageProps) {
                           formatter={(val: number) =>
                             formatCurrency(val, dataset.settings.currency)
                           }
-                          contentStyle={{ borderRadius: 8, borderColor: '#E8EBE5', fontSize: 12 }}
+                          contentStyle={{ borderRadius: 8, backgroundColor: '#171B17', borderColor: '#303830', color: '#F1F3ED', fontSize: 12 }}
                         />
                         <Area
                           type="monotone"
                           dataKey="savings"
                           name="Monthly Savings"
                           stroke="#789575"
-                          fill="#E5E8CE"
-                          fillOpacity={0.8}
+                          fill="#789575"
+                          fillOpacity={0.24}
                         />
                       </AreaChart>
                     </ResponsiveContainer>
                   </div>
                   {topCategories.length > 0 && (
                     <div className="space-y-1.5 text-[12px]">
-                      <p className="font-semibold text-[#252A25]">Top Spending Categories</p>
+                      <p className="font-semibold text-[#F1F3ED]">Top Spending Categories</p>
                       {topCategories.map((c) => (
-                        <div key={c.category} className="flex justify-between text-[#747A73]">
+                        <div key={c.category} className="flex justify-between text-[#9EA79D]">
                           <span>{c.category}</span>
-                          <span className="font-medium text-[#252A25]">
+                          <span className="font-medium text-[#F1F3ED]">
                             {formatCurrency(c.amount, dataset.settings.currency)} ({c.percentage}%)
                           </span>
                         </div>
@@ -505,33 +505,33 @@ export function YearInReviewPage({ dataset }: YearInReviewPageProps) {
                   <div className="h-[200px]">
                     <ResponsiveContainer width="100%" height="100%">
                       <AreaChart data={monthlyHealth} margin={{ top: 8, right: 8, left: -14, bottom: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#E8EBE5" vertical={false} />
-                        <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#747A73' }} axisLine={false} tickLine={false} />
-                        <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#747A73' }} axisLine={false} tickLine={false} />
-                        <Tooltip contentStyle={{ borderRadius: 8, borderColor: '#E8EBE5', fontSize: 12 }} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#283028" vertical={false} />
+                        <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#9EA79D' }} axisLine={false} tickLine={false} />
+                        <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#9EA79D' }} axisLine={false} tickLine={false} />
+                        <Tooltip contentStyle={{ borderRadius: 8, backgroundColor: '#171B17', borderColor: '#303830', color: '#F1F3ED', fontSize: 12 }} />
                         <Area
                           type="monotone"
                           dataKey="workouts"
                           name="Monthly Workouts"
                           stroke="#5A7557"
-                          fill="#E5E8CE"
-                          fillOpacity={0.8}
+                          fill="#789575"
+                          fillOpacity={0.24}
                         />
                       </AreaChart>
                     </ResponsiveContainer>
                   </div>
                   <div className="grid grid-cols-2 gap-3 text-[12px]">
-                    <div className="rounded-[8px] bg-[#F8F9F6] p-2.5 border border-[#E8EBE5]">
-                      <span className="text-[#747A73]">Weight Shift</span>
-                      <p className="font-semibold text-[#252A25]">
+                    <div className="rounded-[8px] bg-[#171B17] p-2.5 border border-[#303830]">
+                      <span className="text-[#9EA79D]">Weight Shift</span>
+                      <p className="font-semibold text-[#F1F3ED]">
                         {healthSummary.weightDeltaKg !== null
                           ? `${healthSummary.weightDeltaKg > 0 ? '+' : ''}${healthSummary.weightDeltaKg} kg`
                           : 'N/A'}
                       </p>
                     </div>
-                    <div className="rounded-[8px] bg-[#F8F9F6] p-2.5 border border-[#E8EBE5]">
-                      <span className="text-[#747A73]">Avg Daily Calories</span>
-                      <p className="font-semibold text-[#252A25]">
+                    <div className="rounded-[8px] bg-[#171B17] p-2.5 border border-[#303830]">
+                      <span className="text-[#9EA79D]">Avg Daily Calories</span>
+                      <p className="font-semibold text-[#F1F3ED]">
                         {healthSummary.avgCalories ?? '—'} kcal
                       </p>
                     </div>

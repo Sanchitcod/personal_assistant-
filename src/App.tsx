@@ -28,6 +28,25 @@ export function App() {
   });
   const [aiMode, setAiMode] = React.useState<string>('local-analytical');
   const [focusedInsight, setFocusedInsight] = React.useState<AIInsight | null>(null);
+  const [healthTheme, setHealthTheme] = React.useState<'light' | 'dark'>(() => {
+    if (typeof window === 'undefined' || !window.localStorage) return 'light';
+    const saved = window.localStorage.getItem('morrow_health_theme_v1');
+    return saved === 'dark' ? 'dark' : 'light';
+  });
+
+  const handleToggleHealthTheme = React.useCallback(() => {
+    setHealthTheme((prev) => {
+      const next = prev === 'light' ? 'dark' : 'light';
+      if (typeof window !== 'undefined' && window.localStorage) {
+        try {
+          window.localStorage.setItem('morrow_health_theme_v1', next);
+        } catch {
+          // ignore
+        }
+      }
+      return next;
+    });
+  }, []);
 
   React.useEffect(() => {
     fetchBackendStatus().then((status) => {
@@ -172,6 +191,8 @@ export function App() {
       isDemoData={dataset.settings.isDemoData}
       onClearDemoData={handleClearDemoData}
       aiMode={aiMode}
+      displayName={dataset.settings.displayName}
+      contentTheme={activeTab === 'health' && healthTheme === 'light' ? 'light' : 'dark'}
     >
       {activeTab === 'overview' && (
         <OverviewPage
@@ -194,6 +215,7 @@ export function App() {
           onDeleteBudget={handleDeleteBudget}
           onSaveGoal={handleSaveGoal}
           onDeleteGoal={handleDeleteGoal}
+          onNavigate={setActiveTab}
         />
       )}
 
@@ -204,6 +226,9 @@ export function App() {
           onUpdateRecord={handleUpdateHealth}
           onDeleteRecord={handleDeleteHealth}
           onImportRecords={handleImportHealth}
+          healthTheme={healthTheme}
+          onToggleTheme={handleToggleHealthTheme}
+          onNavigate={setActiveTab}
         />
       )}
 

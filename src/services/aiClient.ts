@@ -5,6 +5,12 @@ import type {
   DateRangeFilter,
   EvidenceRef,
 } from '@/types/domain';
+import type {
+  LabParameter,
+  LabReportAnalysis,
+  VerifiedMedicalReport,
+} from '@/types/healthRecords';
+import type { HistoricalParamSeries } from '@/utils/labParser';
 import {
   buildAIContextSummary,
   generateDeterministicInsights,
@@ -181,6 +187,64 @@ export async function generateYearInReview(
         'Start the backend server (`npm run dev`) to generate AI-synthesized annual chapters.',
       ],
       sourceMode: 'local-analytical',
+    };
+  }
+}
+
+export async function aiExtractLabParameters(
+  rawText: string,
+  fileName: string
+): Promise<{
+  reportName?: string;
+  testDate?: string | null;
+  labName?: string | null;
+  parameters: Partial<LabParameter>[] | null;
+  sourceMode: string;
+}> {
+  try {
+    const res = await fetch('/api/ai/extract-lab-report', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ rawText, fileName }),
+    });
+    if (!res.ok) throw new Error('Extraction request failed');
+    return await res.json();
+  } catch {
+    return { parameters: null, sourceMode: 'local-analytical' };
+  }
+}
+
+export async function aiAnalyzeLabReport(
+  report: VerifiedMedicalReport,
+  history: HistoricalParamSeries[]
+): Promise<LabReportAnalysis> {
+  try {
+    const res = await fetch('/api/ai/analyze-lab-report', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ report, history }),
+    });
+    if (!res.ok) throw new Error('Analysis request failed');
+    return await res.json();
+  } catch {
+    const outOfRange = report.parameters.filter(
+      (p) => p.status === 'below_range' || p.status === 'above_range'
+    );
+    return {
+      summary: `Verified report "${report.reportName}" (${report.testDate}) contains ${report.parameters.length} parameter(s) with ${outOfRange.length} outside stated lab ranges.`,
+      explanations: [],
+      outOfRangeNotes: outOfRange.map(
+        (p) =>
+          `${p.name}: ${p.value} ${p.unit} (stated range: ${p.referenceMin ?? '—'}–${p.referenceMax ?? '—'} ${p.unit}).`
+      ),
+      notableChanges: [],
+      doctorQuestions: [
+        'Could we review these verified lab results together in the context of my health history?',
+      ],
+      disclaimer:
+        'Educational summary only — not a medical diagnosis or treatment recommendation.',
+      sourceMode: 'local-analytical',
+      analyzedAt: new Date().toISOString(),
     };
   }
 }

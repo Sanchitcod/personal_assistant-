@@ -1,35 +1,162 @@
 @import "tailwindcss";
 
+:root {
+  --background: #111411;
+  --sidebar: #171B17;
+  --surface: #1C221D;
+  --surface-elevated: #242C24;
+  --primary: #789575;
+  --primary-hover: #88A685;
+  --primary-light: #E5E8CE;
+  --text-primary: #F1F3ED;
+  --text-secondary: #9EA79D;
+  --border: #303830;
+
+  /* charles-polish motion curves (never raw ease-in) */
+  --ease-out-quint: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-in-out-quart: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
 @theme {
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
-  /* Strictly restricted brand & functional neutral palette */
+  --color-background: #111411;
+  --color-sidebar: #171B17;
+  --color-surface: #1C221D;
+  --color-surface-elevated: #242C24;
   --color-sage-primary: #789575;
-  --color-sage-primary-hover: #678364;
-  --color-sage-pale: #E5E8CE;
-  --color-sage-tint: #F1F3E6;
-  --color-bg-app: #F8F9F6;
-  --color-bg-card: #FFFFFF;
-  --color-text-primary: #252A25;
-  --color-text-secondary: #747A73;
-  --color-border-subtle: #E8EBE5;
+  --color-sage-primary-hover: #88A685;
+  --color-sage-light: #E5E8CE;
+  --color-text-primary: #F1F3ED;
+  --color-text-secondary: #9EA79D;
+  --color-border-subtle: #303830;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    color: #252A25;
-    background-color: #F8F9F6;
+    color: var(--text-primary);
+    background-color: var(--background);
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
-  /* Accessible focus ring using primary sage */
+  body {
+    background-color: var(--background);
+    color: var(--text-primary);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    text-wrap: pretty;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  /* Accessible 2px ring >= 3:1 against dark surfaces */
   *:focus-visible {
-    outline: 2px solid #789575;
+    outline: 2px solid var(--primary-light);
     outline-offset: 2px;
+  }
+
+  /* Crisp native dark date-picker icon */
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.84) sepia(0.08) saturate(0.35) hue-rotate(70deg);
+    cursor: pointer;
+    opacity: 0.85;
   }
 }
 
-/* Custom subtle scrollbars */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile press feedback for buttons & controls (< 200px wide) */
+.morrow-press {
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    transform 150ms var(--ease-out-quint);
+}
+
+.morrow-press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Hover transitions guarded for pointer devices (prevents stuck touch hover) */
+@media (hover: hover) and (pointer: fine) {
+  .morrow-surface-hover {
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease;
+  }
+
+  .morrow-surface-hover:hover {
+    border-color: #424E42;
+  }
+}
+
+/* Modal & drawer entrance choreography */
+@keyframes morrow-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes morrow-modal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes morrow-drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.morrow-backdrop-enter {
+  animation: morrow-fade-in 200ms var(--ease-out-quint) both;
+}
+
+.morrow-modal-enter {
+  animation: morrow-modal-in 220ms var(--ease-out-quint) both;
+}
+
+.morrow-drawer-enter {
+  animation: morrow-drawer-in 240ms var(--ease-out-quint) both;
+}
+
+/* Respect prefers-reduced-motion: preserve fades/colors, stop movement */
+@media (prefers-reduced-motion: reduce) {
+  .morrow-press:active:not(:disabled) {
+    transform: none;
+  }
+
+  .morrow-modal-enter,
+  .morrow-drawer-enter {
+    animation: morrow-fade-in 150ms ease both;
+  }
+
+  * {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Subtle dark scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -40,10 +167,48 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #D7DDD3;
+  background: #303830;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
   background: #789575;
+}
+
+/* Health Intelligence Light/Dark scoped theme variables (never touches Finance) */
+.health-theme-light {
+  color-scheme: light;
+  --h-bg: #F8F9F6;
+  --h-card: #FFFFFF;
+  --h-surface: #E5E8CE;
+  --h-surface-soft: #F3F5EF;
+  --h-sage: #789575;
+  --h-sage-deep: #587255;
+  --h-text: #252A25;
+  --h-muted: #747A73;
+  --h-border: #E5E9E1;
+  --h-shadow: 0 1px 2px rgba(37, 42, 37, 0.04), 0 4px 16px rgba(37, 42, 37, 0.03);
+}
+
+.health-theme-dark {
+  color-scheme: dark;
+  --h-bg: #111411;
+  --h-card: #1C221D;
+  --h-surface: #242C24;
+  --h-surface-soft: #171B17;
+  --h-sage: #789575;
+  --h-sage-deep: #E5E8CE;
+  --h-text: #F1F3ED;
+  --h-muted: #929B91;
+  --h-border: #303830;
+  --h-shadow: none;
+}
+
+.health-card {
+  background-color: var(--h-card);
+  border: 1px solid var(--h-border);
+  color: var(--h-text);
+  border-radius: 16px;
+  box-shadow: var(--h-shadow);
+  transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease;
 }

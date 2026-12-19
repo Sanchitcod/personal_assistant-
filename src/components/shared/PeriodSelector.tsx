@@ -40,7 +40,7 @@ export function PeriodSelector({ value, onChange }: PeriodSelectorProps) {
             onChange={(e) => onChange({ ...value, startDate: e.target.value })}
             className="h-9 w-[140px] text-[13px]"
           />
-          <span className="text-[12px] text-[#747A73]">to</span>
+          <span className="text-[12px] text-[#929B91]">to</span>
           <Input
             type="date"
             aria-label="End date"

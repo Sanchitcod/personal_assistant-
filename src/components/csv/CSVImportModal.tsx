@@ -190,16 +190,16 @@ export function CSVImportModal({
     >
       <div className="space-y-5">
         {/* Upload + Template row */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-dashed border-[#D6DCD1] bg-[#F8F9F6] p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-dashed border-[#303830] bg-[#171B17] p-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[#E5E8CE] text-[#789575]">
               <FileSpreadsheet className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-[14px] font-medium text-[#252A25]">
+              <p className="text-[14px] font-medium text-[#F1F3ED]">
                 {parsed ? parsed.fileName : 'Select a .csv file to preview'}
               </p>
-              <p className="text-[12px] text-[#747A73]">
+              <p className="text-[12px] text-[#929B91]">
                 Files are validated locally in your browser; contents are never executed.
               </p>
             </div>
@@ -226,7 +226,7 @@ export function CSVImportModal({
             >
               Load Sample
             </Button>
-            <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[8px] bg-[#789575] px-3 text-[13px] font-medium text-white hover:bg-[#678364]">
+            <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[8px] bg-[#789575] px-3 text-[13px] font-medium text-[#111411] hover:bg-[#88A685]">
               <Upload className="h-3.5 w-3.5" />
               Choose CSV
               <input
@@ -240,15 +240,15 @@ export function CSVImportModal({
         </div>
 
         {fileError && (
-          <div className="flex items-center gap-2 rounded-[8px] border border-[#D4D8D0] bg-[#F8F9F6] p-3 text-[13px] text-[#252A25]">
-            <AlertCircle className="h-4 w-4 shrink-0 text-[#747A73]" />
+          <div className="flex items-center gap-2 rounded-[8px] border border-[#424E42] bg-[#171B17] p-3 text-[13px] text-[#F1F3ED]">
+            <AlertCircle className="h-4 w-4 shrink-0 text-[#929B91]" />
             <span>{fileError}</span>
           </div>
         )}
 
         {importSummary && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#789575]/40 bg-[#E5E8CE]/60 p-4">
-            <div className="flex items-center gap-2.5 text-[14px] text-[#252A25]">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#789575]/40 bg-[#242C24] p-4">
+            <div className="flex items-center gap-2.5 text-[14px] text-[#F1F3ED]">
               <CheckCircle2 className="h-5 w-5 text-[#789575]" />
               <span>
                 Import complete: <strong>{importSummary.imported}</strong> record(s) imported
@@ -267,10 +267,10 @@ export function CSVImportModal({
         {parsed && !importSummary && (
           <>
             <div>
-              <h3 className="text-[14px] font-semibold text-[#252A25]">
+              <h3 className="text-[14px] font-semibold text-[#F1F3ED]">
                 1. Map CSV Columns
               </h3>
-              <p className="text-[12px] text-[#747A73]">
+              <p className="text-[12px] text-[#929B91]">
                 Verify which CSV column corresponds to each field.
               </p>
 
@@ -340,7 +340,7 @@ export function CSVImportModal({
             </div>
 
             {/* Validation Counts & Duplicate Toggle */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#E8EBE5] bg-[#F8F9F6] px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#303830] bg-[#171B17] px-4 py-3">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="sage">{validCount} valid</Badge>
                 <Badge variant="pale">{duplicateCount} duplicate</Badge>
@@ -349,7 +349,7 @@ export function CSVImportModal({
                 )}
                 <Badge variant="outline">{invalidCount} invalid</Badge>
               </div>
-              <label className="flex items-center gap-2 text-[13px] text-[#252A25] cursor-pointer">
+              <label className="flex items-center gap-2 text-[13px] text-[#F1F3ED] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={skipDuplicates}
@@ -361,20 +361,20 @@ export function CSVImportModal({
             </div>
 
             {mode === 'finance' && !finMap.category && (
-              <p className="text-[12px] text-[#747A73]">
+              <p className="text-[12px] text-[#929B91]">
                 No <strong>Category</strong> column mapped — transactions will be automatically categorized from merchant names (e.g. Groceries, Food &amp; Dining, Transport, Fitness &amp; Health).
               </p>
             )}
 
             {/* Preview Table */}
             <div>
-              <h3 className="mb-2 text-[14px] font-semibold text-[#252A25]">
+              <h3 className="mb-2 text-[14px] font-semibold text-[#F1F3ED]">
                 2. Import Preview ({validationRows.length} rows
                 {validationRows.length > 50 ? ' — showing first 50' : ''})
               </h3>
-              <div className="max-h-64 overflow-auto rounded-[12px] border border-[#E8EBE5]">
+              <div className="max-h-64 overflow-auto rounded-[12px] border border-[#303830]">
                 <table className="w-full text-left text-[12px]">
-                  <thead className="sticky top-0 bg-[#F8F9F6] text-[#747A73] border-b border-[#E8EBE5]">
+                  <thead className="sticky top-0 bg-[#171B17] text-[#929B91] border-b border-[#303830]">
                     <tr>
                       <th className="px-3 py-2 font-medium">Row</th>
                       <th className="px-3 py-2 font-medium">Status</th>
@@ -382,10 +382,10 @@ export function CSVImportModal({
                       <th className="px-3 py-2 font-medium">Notes</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E8EBE5] bg-white">
+                  <tbody className="divide-y divide-[#E8EBE5] bg-[#1C221D]">
                     {validationRows.slice(0, 50).map((row) => (
                       <tr key={row.rowIndex}>
-                        <td className="px-3 py-2 text-[#747A73]">#{row.rowIndex}</td>
+                        <td className="px-3 py-2 text-[#929B91]">#{row.rowIndex}</td>
                         <td className="px-3 py-2">
                           <Badge
                             variant={
@@ -399,14 +399,14 @@ export function CSVImportModal({
                             {row.status}
                           </Badge>
                         </td>
-                        <td className="px-3 py-2 text-[#252A25]">
+                        <td className="px-3 py-2 text-[#F1F3ED]">
                           {row.parsed && 'description' in row.parsed
                             ? `${row.parsed.date} • ${row.parsed.description} • ${row.parsed.type} (${row.parsed.amount})`
                             : row.parsed && 'workoutType' in row.parsed
                               ? `${row.parsed.date} • ${row.parsed.weightKg ?? '—'}kg • ${row.parsed.calories ?? '—'}kcal • ${row.parsed.workoutType}`
                               : Object.values(row.raw).slice(0, 3).join(' • ')}
                         </td>
-                        <td className="px-3 py-2 text-[#747A73]">
+                        <td className="px-3 py-2 text-[#929B91]">
                           {row.errors.length > 0 ? row.errors.join('; ') : 'Ready'}
                         </td>
                       </tr>
