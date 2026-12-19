@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Strictly restricted brand & functional neutral palette */
+  --color-sage-primary: #789575;
+  --color-sage-primary-hover: #678364;
+  --color-sage-pale: #E5E8CE;
+  --color-sage-tint: #F1F3E6;
+  --color-bg-app: #F8F9F6;
+  --color-bg-card: #FFFFFF;
+  --color-text-primary: #252A25;
+  --color-text-secondary: #747A73;
+  --color-border-subtle: #E8EBE5;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: #252A25;
+    background-color: #F8F9F6;
+  }
+
+  /* Accessible focus ring using primary sage */
+  *:focus-visible {
+    outline: 2px solid #789575;
+    outline-offset: 2px;
+  }
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D7DDD3;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #789575;
+}
